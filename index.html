@@ -1,0 +1,216 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MAX AI Assistant</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:#080d19;
+ color:white;
+ font-family:Arial,sans-serif;
+}
+header{
+ padding:18px;
+ background:#101a2c;
+ display:flex;
+ align-items:center;
+ gap:12px;
+}
+.logo{
+ width:48px;height:48px;
+ border-radius:50%;
+ background:linear-gradient(135deg,#00d9ff,#7554ff);
+ display:grid;place-items:center;
+ font-size:27px;
+}
+header h2{margin:0;color:#42dcff}
+header p{margin:4px 0;color:#9aabc5}
+main{max-width:600px;margin:auto;padding:20px}
+.hero{text-align:center;padding:25px 0}
+.orb{
+ width:125px;height:125px;
+ margin:auto;border-radius:50%;
+ background:radial-gradient(circle,#9cfaff,#2679e9,#182b75);
+ box-shadow:0 0 35px #258dff;
+ display:grid;place-items:center;
+ font-size:55px;
+ animation:glow 2s infinite alternate;
+}
+@keyframes glow{
+ to{box-shadow:0 0 65px #24e5ff}
+}
+.hero h1{font-size:32px}
+.hero p{color:#9aabc5}
+.status{color:#37e6a0}
+#chat{
+ height:350px;overflow-y:auto;
+ background:#101a2b;
+ border:1px solid #263750;
+ border-radius:17px;padding:15px;
+}
+.msg{
+ padding:12px 15px;
+ border-radius:14px;
+ margin:10px 0;
+ max-width:85%;
+ line-height:1.5;
+ white-space:pre-wrap;
+ overflow-wrap:anywhere;
+}
+.bot{background:#1b304b}
+.user{background:#2754b9;margin-left:auto}
+.controls{display:flex;gap:10px;margin-top:15px}
+input{
+ flex:1;min-width:0;padding:15px;
+ border-radius:12px;
+ border:1px solid #304765;
+ background:#111d30;color:white;
+ font-size:16px;
+}
+button{
+ border:0;border-radius:12px;
+ padding:13px 16px;
+ color:white;background:#176de0;
+ font-size:15px;
+}
+.mic{background:#7139d7}
+.voice{background:#147e68}
+.note{text-align:center;color:#8193ad;font-size:12px}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">🤖</div>
+ <div>
+  <h2>MAX AI</h2>
+  <p>Your personal assistant</p>
+ </div>
+</header>
+
+<main>
+ <section class="hero">
+  <div class="orb">🤖</div>
+  <h1>Hello, I'm MAX</h1>
+  <p>Your smart mobile assistant</p>
+  <div class="status">● Online and ready</div>
+ </section>
+
+ <div id="chat">
+  <div class="msg bot">
+   Hello! I'm MAX AI. 👋
+   How can I help you today?
+  </div>
+ </div>
+
+ <div class="controls">
+  <input id="message" placeholder="Ask MAX anything...">
+  <button onclick="send()">Send</button>
+ </div>
+
+ <div class="controls">
+  <button class="mic" onclick="listen()">🎤 Speak</button>
+  <button class="voice" onclick="stopVoice()">🔇 Stop voice</button>
+ </div>
+
+ <p class="note">MAX AI • Version 1.0</p>
+</main>
+
+<script>
+const chat=document.getElementById("chat");
+const input=document.getElementById("message");
+
+function addMessage(text,type){
+ const div=document.createElement("div");
+ div.className="msg "+type;
+ div.textContent=text;
+ chat.appendChild(div);
+ chat.scrollTop=chat.scrollHeight;
+}
+
+function send(){
+ const text=input.value.trim();
+ if(!text)return;
+
+ addMessage(text,"user");
+ input.value="";
+
+ const answer=reply(text);
+ addMessage(answer,"bot");
+ speak(answer);
+}
+
+function reply(text){
+ const q=text.toLowerCase();
+
+ if(q.includes("hello")||q.includes("hi"))
+ return "Hello! I'm MAX. Nice to meet you!";
+
+ if(q.includes("your name"))
+ return "My name is MAX AI.";
+
+ if(q.includes("time"))
+ return "The time is "+new Date().toLocaleTimeString();
+
+ if(q.includes("date"))
+ return "Today's date is "+new Date().toLocaleDateString();
+
+ if(q.includes("who made you"))
+ return "You are building me as your personal AI assistant!";
+
+ if(q.includes("how are you"))
+ return "I'm doing great! Ready to help you.";
+
+ if(q.includes("bye"))
+ return "Goodbye! Talk to you soon.";
+
+ return "I heard you say: "+text+
+ ". I'm currently in demo mode. We will connect my real AI brain in the next stage.";
+}
+
+function speak(text){
+ if(!("speechSynthesis" in window))return;
+ speechSynthesis.cancel();
+ const utter=new SpeechSynthesisUtterance(text);
+ utter.rate=0.95;
+ utter.pitch=0.9;
+ speechSynthesis.speak(utter);
+}
+
+function listen(){
+ const SR=window.SpeechRecognition||
+ window.webkitSpeechRecognition;
+
+ if(!SR){
+  addMessage("Voice input is not supported. Try Chrome.","bot");
+  return;
+ }
+
+ const recognition=new SR();
+ recognition.lang="en-IN";
+ recognition.onresult=e=>{
+  input.value=e.results[0][0].transcript;
+  send();
+ };
+ recognition.onerror=()=>{
+  addMessage("Microphone error. Check permissions.","bot");
+ };
+ recognition.start();
+}
+
+function stopVoice(){
+ if("speechSynthesis" in window)
+ speechSynthesis.cancel();
+}
+
+input.addEventListener("keydown",e=>{
+ if(e.key==="Enter")send();
+});
+</script>
+
+</body>
+</html>
